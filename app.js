@@ -1,0 +1,28 @@
+document.addEventListener('DOMContentLoaded',()=>{
+let tid,sec=0,sc=0,cur='',tk=0;
+const $=id=>document.getElementById(id),tx=document.createElement('div');
+const E=s=>(tx.textContent=s??'',tx.innerHTML);
+const A=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),L=['أ','ب','ج','د'];
+const lg=$('logoImg');
+if(lg)lg.onerror=()=>{if(!lg.dataset.f){lg.dataset.f='1';lg.src='https://drive.google.com/thumbnail?id=10XECeFt5bZLsr0hN35L0fpFKI9R0mU5d&sz=w1000';}else if(lg.dataset.f==='1'){lg.dataset.f='2';lg.src='https://drive.google.com/uc?export=view&id=10XECeFt5bZLsr0hN35L0fpFKI9R0mU5d';}else lg.style.display='none';};
+const D=window.LESSON_DATA||{},hide=id=>{const s=$(id),t=document.querySelector(`.tab[data-t="${id}"]`);if(s)s.hidden=true;if(t)t.hidden=true;};
+if(D.elements&&D.elements.length)$('elBox').innerHTML=D.elements.map((el,i)=>{const it=el.i&&el.i.length?`<ul>${el.i.map(x=>typeof x==='string'?`<li>${E(x)}</li>`:`<li>${E(x.t)}${x.s&&x.s.length?`<ul>${x.s.map(y=>`<li>${E(y)}</li>`).join('')}</ul>`:''}</li>`).join('')}</ul>`:'';return `<div class="sitem"><div class="snode">${i+1}</div><div class="scard"><h3>${E(el.t)}</h3>${it}</div></div>`;}).join('');else hide('s1');
+if(D.terms&&D.terms.length)$('tmBox').innerHTML=D.terms.map(([k,v])=>`<div class="fc"><div class="fci"><div class="ff"><h3>${E(k)}</h3></div><div class="fb"><p>${E(v)}</p></div></div></div>`).join('');else hide('s2');
+if(D.divisions&&D.divisions.length)$('dvBox').innerHTML=D.divisions.map(([t,ls])=>`<details><summary>${E(t)}</summary><div class="dbody"><ul>${ls.map(x=>`<li>${E(x)}</li>`).join('')}</ul></div></details>`).join('');else hide('s3');
+if(D.quiz&&D.quiz.length){$('qForm').innerHTML=D.quiz.map(([q,os,a],i)=>`<div class="qblk" data-a="${E(a)}"><div class="qtxt">${A(i+1)}. ${E(q)}</div><div class="opts">${os.map((o,j)=>`<label class="opt"><input type="radio" name="q${i+1}" value="${L[j]}"><span>${L[j]}) ${E(o)}</span></label>`).join('')}</div></div>`).join('');$('scTxt').textContent=$('mSc').textContent=`0 / ${D.quiz.length}`;}else hide('s4');
+let n=1;document.querySelectorAll('.sec:not([hidden])').forEach(s=>{s.querySelector('.sbadge').textContent=A(n);const t=document.querySelector(`.tab[data-t="${s.id}"] .tnum`);if(t)t.textContent=A(n);n++;});
+const fmt=s=>{const h=s/3600|0,m=s%3600/60|0,r=s%60,p=v=>String(v).padStart(2,'0');return h?`${p(h)}:${p(m)}:${p(r)}`:`${p(m)}:${p(r)}`;};
+const runT=()=>{clearInterval(tid);tid=setInterval(()=>{$('tmr').textContent=fmt(++sec);},1e3);};runT();
+const bar=$('prog'),nav=document.querySelector('.nav'),tl=$('tabs'),lks=[...document.querySelectorAll('.tab:not([hidden])')],scs=[...document.querySelectorAll('.sec:not([hidden])')];
+const setA=id=>{if(!id||id===cur)return;cur=id;let al;lks.forEach(l=>{const m=l.dataset.t===id;l.classList.toggle('active',m);if(m)al=l;});if(al&&tl){const r1=tl.getBoundingClientRect(),r2=al.getBoundingClientRect(),d=(r2.left+r2.right-r1.left-r1.right)/2;if(Math.abs(d)>8)tl.scrollBy({left:d,behavior:'smooth'});}};
+const upd=()=>{const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;bar.style.width=(h>0?Math.min(100,Math.max(0,y/h*100)):0)+'%';const lim=(nav?nav.offsetHeight:64)+90;let id=scs[0]?scs[0].id:'';if(h>0&&y>=h-24&&scs.length)id=scs[scs.length-1].id;else for(const s of scs)if(s.getBoundingClientRect().top<=lim)id=s.id;setA(id);tk=0;};
+addEventListener('scroll',()=>{if(!tk){requestAnimationFrame(upd);tk=1;}},{passive:true});addEventListener('resize',upd,{passive:true});
+lks.forEach(l=>l.addEventListener('click',()=>setA(l.dataset.t)));upd();
+document.querySelectorAll('.fc').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('on')));
+const rstQ=()=>{$('qForm').reset();document.querySelectorAll('.qblk').forEach(b=>b.classList.remove('miss'));document.querySelectorAll('.opt').forEach(l=>l.classList.remove('ok','no'));document.querySelectorAll('#qForm input').forEach(i=>i.disabled=false);$('chkBtn').style.display='inline-block';$('qErr').style.display='none';$('rBar').style.display='none';$('finBtn').disabled=true;};
+$('chkBtn').addEventListener('click',()=>{const bs=document.querySelectorAll('.qblk');let fm;bs.forEach(b=>{b.classList.remove('miss');if(!b.querySelector('input:checked')&&!fm)fm=b;});if(fm){$('qErr').style.display='block';fm.classList.add('miss');fm.scrollIntoView({behavior:'smooth',block:'center'});return;}$('qErr').style.display='none';sc=0;bs.forEach(b=>{const c=b.dataset.a,ch=b.querySelector('input:checked');b.querySelectorAll('input').forEach(i=>{i.disabled=true;if(i.value===c)i.closest('.opt').classList.add('ok');});if(ch.value===c)sc++;else ch.closest('.opt').classList.add('no');});$('scTxt').textContent=`${sc} / ${bs.length}`;$('chkBtn').style.display='none';$('rBar').style.display='flex';$('finBtn').disabled=false;});
+$('rtyBtn').addEventListener('click',()=>{rstQ();$('s4').scrollIntoView({behavior:'smooth'});});
+const fb=s=>s===10?'ضبطٌ متقنٌ؛ نفعك الله بما تعلَّمت، وزادك علماً وعملاً':s>=8?'أداءٌ موفَّقٌ؛ تفقَّد موضع الخطأ ليرسخ الصواب، زادك الله توفيقًا':s>=6?'جهدٌ جيِّدٌ، مراجعةٌ سريعةٌ ليزداد ضبطك، سدَّدك الله':'لا تستعجل الانتقال؛ راجع الدرس بتركيز ثم أعد التقييم، فتح الله عليك';
+$('finBtn').addEventListener('click',()=>{clearInterval(tid);$('mSc').textContent=`${sc} / ${document.querySelectorAll('.qblk').length}`;$('mTm').textContent=fmt(sec);$('mFb').textContent=fb(sc);$('modal').classList.add('on');});
+$('rstBtn').addEventListener('click',()=>{$('modal').classList.remove('on');sec=0;$('tmr').textContent='00:00';runT();rstQ();document.querySelectorAll('.fc.on').forEach(c=>c.classList.remove('on'));document.querySelectorAll('details[open]').forEach(d=>d.removeAttribute('open'));scrollTo({top:0,behavior:'smooth'});});
+});
